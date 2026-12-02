@@ -1211,14 +1211,14 @@ void detener() {
                             </div>
                         </div>
 
-                        <!-- PROGRAMA 1: SIMULADOR CFE -->
+                     <!-- PROGRAMA 1: SIMULADOR CFE -->
                         <div class="sticker-card">
                             <h2>Programa 1: Simulador educativo de consumo eléctrico</h2>
                             <p><b>Planteamiento del problema:</b> En ciudades de clima extremo como Mexicali, el uso de aire acondicionado puede elevar el consumo eléctrico. Este programa permite practicar el cálculo escalonado del costo y analizar un historial mensual. <b>No genera un recibo oficial ni reproduce necesariamente las tarifas vigentes de CFE:</b> los precios por kWh y el impuesto incluidos en el código son supuestos didácticos editables, no una cotización real.</p>
                             <ul>
                                 <li><b>Entradas:</b> Cantidad de meses a registrar (1 a 12) y consumo en kWh de cada mes.</li>
-                                <li><b>Procesos:</b> Cálculo escalonado mediante funciones (<code>calcularCostoMensual</code>), almacenamiento en arreglos paralelos, validación de entradas, ciclos (<code>for</code>, <code>while</code>, <code>do-while</code>) y menú con <code>switch</code>.</li>
-                                <li><b>Salidas:</b> Tabla de historial mensual, alertas según los umbrales didácticos configurados, promedios y mes de mayor costo estimado.</li>
+                                <li><b>Procesos:</b> Cálculo escalonado mediante funciones (<code>calcularCosto</code>), almacenamiento en arreglos paralelos, validación de entradas, ciclos (<code>for</code>, <code>do-while</code>) y menú con <code>switch</code>.</li>
+                                <li><b>Salidas:</b> Tabla de historial mensual con estatus (Normal / Excedente), promedios y mes de mayor gasto estimado.</li>
                             </ul>
                             <p class="note-box"><b>Supuestos del ejemplo:</b> 0–300 kWh a $0.80; siguientes 900 kWh a $1.00; siguientes 1,300 kWh a $2.40; excedente a $3.80; impuesto ilustrativo del 8%. Son valores ficticios para practicar bloques marginales y pueden modificarse en el código. No deben utilizarse para estimar un pago real a CFE.</p>
                             <p><b>Prueba de referencia:</b> con 100 kWh, el programa calcula $86.40 MXN; con 1,300 kWh, calcula $1,490.40 MXN. Estos resultados corresponden únicamente a los supuestos anteriores.</p>
@@ -1226,146 +1226,185 @@ void detener() {
                             <div id="code-cfe" class="code-box">#include &lt;iostream&gt;
 #include &lt;iomanip&gt;
 #include &lt;string&gt;
-#include &lt;limits&gt;
-#include &lt;cmath&gt;
 
 using namespace std;
 
-// TARIFAS DIDACTICAS DE EJEMPLO. No son tarifas oficiales de CFE.
-const double TARIFA_BASICA = 0.80;       // Primeros 300 kWh
-const double TARIFA_INTERMEDIA = 1.00;   // Siguientes 900 kWh
-const double TARIFA_ALTA = 2.40;         // Siguientes 1300 kWh
-const double TARIFA_EXCEDENTE = 3.80;    // Consumo por encima de 2500 kWh
-const double IMPUESTO_EJEMPLO = 0.08;    // Supuesto didactico del 8%
+// Tarifas de ejemplo por nivel de consumo
+const double BASICA = 0.80;
+const double MEDIA = 1.00;
+const double ALTA = 2.40;
+const double EXCEDENTE = 3.80;
+const double IVA = 0.08;
 
-void limpiarBuffer() {
-    cin.clear();
-    cin.ignore(numeric_limits&lt;streamsize&gt;::max(), '\n');
-}
+// Calcula el costo de electricidad segun el consumo
+double calcularCosto(double kwh) {
+    double costo = 0;
 
-int leerEnteroEnRango(const string&amp; mensaje, int minimo, int maximo) {
-    int valor;
-    while (true) {
-        cout &lt;&lt; mensaje;
-        if (cin &gt;&gt; valor &amp;&amp; valor &gt;= minimo &amp;&amp; valor &lt;= maximo) return valor;
-        cout &lt;&lt; "Entrada invalida. Intenta de nuevo.\n";
-        limpiarBuffer();
+    if (kwh &lt;= 300) {
+        costo = kwh * BASICA;
     }
-}
-
-double leerConsumo(const string&amp; mes) {
-    double kwh;
-    while (true) {
-        cout &lt;&lt; "Consumo estimado para " &lt;&lt; mes &lt;&lt; " (kWh): ";
-        if (cin &gt;&gt; kwh &amp;&amp; isfinite(kwh) &amp;&amp; kwh &gt;= 0.0) return kwh;
-        cout &lt;&lt; "Ingresa un numero finito mayor o igual a cero.\n";
-        limpiarBuffer();
+    else if (kwh &lt;= 1200) {
+        costo = 300 * BASICA + (kwh - 300) * MEDIA;
     }
-}
-
-double calcularCostoMensual(double kwh) {
-    double subtotal = 0.0;
-
-    if (kwh &lt;= 300.0) {
-        subtotal = kwh * TARIFA_BASICA;
-    } else if (kwh &lt;= 1200.0) {
-        subtotal = 300.0 * TARIFA_BASICA
-                 + (kwh - 300.0) * TARIFA_INTERMEDIA;
-    } else if (kwh &lt;= 2500.0) {
-        subtotal = 300.0 * TARIFA_BASICA
-                 + 900.0 * TARIFA_INTERMEDIA
-                 + (kwh - 1200.0) * TARIFA_ALTA;
-    } else {
-        subtotal = 300.0 * TARIFA_BASICA
-                 + 900.0 * TARIFA_INTERMEDIA
-                 + 1300.0 * TARIFA_ALTA
-                 + (kwh - 2500.0) * TARIFA_EXCEDENTE;
+    else if (kwh &lt;= 2500) {
+        costo = 300 * BASICA + 900 * MEDIA
+              + (kwh - 1200) * ALTA;
+    }
+    else {
+        costo = 300 * BASICA + 900 * MEDIA
+              + 1300 * ALTA + (kwh - 2500) * EXCEDENTE;
     }
 
-    return subtotal * (1.0 + IMPUESTO_EJEMPLO);
+    return costo * (1 + IVA);
 }
 
-void mostrarHistorial(const string meses[], const double consumos[],
-                      const double costos[], int totalMeses) {
-    cout &lt;&lt; "\nHISTORIAL DE CONSUMO (ESTIMACION DIDACTICA)\n";
+// Muestra el historial de consumo de todos los meses
+void mostrarHistorial(string meses[], double consumo[],
+                      double costo[], int total) {
+
+    cout &lt;&lt; "\n========== HISTORIAL DE CONSUMO ==========\n";
+
     cout &lt;&lt; left &lt;&lt; setw(15) &lt;&lt; "MES"
          &lt;&lt; setw(18) &lt;&lt; "CONSUMO (kWh)"
-         &lt;&lt; "COSTO ESTIMADO (MXN)\n";
-    cout &lt;&lt; string(58, '-') &lt;&lt; '\n';
+         &lt;&lt; setw(18) &lt;&lt; "COSTO (MXN)"
+         &lt;&lt; "ESTATUS\n";
 
-    cout &lt;&lt; fixed &lt;&lt; setprecision(2);
-    for (int i = 0; i &lt; totalMeses; i++) {
+    cout &lt;&lt; "---------------------------------------------------------------\n";
+
+    for (int i = 0; i &lt; total; i++) {
+
         cout &lt;&lt; left &lt;&lt; setw(15) &lt;&lt; meses[i]
-             &lt;&lt; setw(18) &lt;&lt; consumos[i]
-             &lt;&lt; "$" &lt;&lt; costos[i] &lt;&lt; '\n';
+             &lt;&lt; setw(18) &lt;&lt; fixed &lt;&lt; setprecision(2) &lt;&lt; consumo[i]
+             &lt;&lt; "$" &lt;&lt; setw(17) &lt;&lt; costo[i];
+
+        if (consumo[i] &gt; 2500) {
+            cout &lt;&lt; "Excedente";
+        }
+        else {
+            cout &lt;&lt; "Normal";
+        }
+
+        cout &lt;&lt; endl;
     }
 }
 
-void analizarEstadisticas(const string meses[], const double consumos[],
-                          const double costos[], int totalMeses) {
-    double sumaKwh = 0.0;
-    double sumaCostos = 0.0;
-    int indiceMayorCosto = 0;
+// Calcula los promedios y encuentra el mes con mayor gasto
+void mostrarEstadisticas(string meses[], double consumo[],
+                         double costo[], int total) {
 
-    for (int i = 0; i &lt; totalMeses; i++) {
-        sumaKwh += consumos[i];
-        sumaCostos += costos[i];
-        if (costos[i] &gt; costos[indiceMayorCosto]) {
-            indiceMayorCosto = i;
+    double sumaConsumo = 0;
+    double sumaCosto = 0;
+    int mayor = 0;
+
+    // Suma los datos y busca el mes con mayor costo
+    for (int i = 0; i &lt; total; i++) {
+
+        sumaConsumo += consumo[i];
+        sumaCosto += costo[i];
+
+        if (costo[i] &gt; costo[mayor]) {
+            mayor = i;
         }
     }
 
     cout &lt;&lt; fixed &lt;&lt; setprecision(2);
-    cout &lt;&lt; "\nRESUMEN DEL PERIODO\n";
-    cout &lt;&lt; "Consumo promedio: " &lt;&lt; sumaKwh / totalMeses &lt;&lt; " kWh/mes\n";
-    cout &lt;&lt; "Costo promedio estimado: $" &lt;&lt; sumaCostos / totalMeses &lt;&lt; " MXN/mes\n";
-    cout &lt;&lt; "Mayor costo estimado: " &lt;&lt; meses[indiceMayorCosto]
-         &lt;&lt; " ($" &lt;&lt; costos[indiceMayorCosto] &lt;&lt; " MXN)\n";
+
+    cout &lt;&lt; "\n========== ESTADISTICAS ==========\n";
+
+    cout &lt;&lt; "Consumo promedio: "
+         &lt;&lt; sumaConsumo / total &lt;&lt; " kWh\n";
+
+    cout &lt;&lt; "Gasto promedio: $"
+         &lt;&lt; sumaCosto / total &lt;&lt; " MXN\n";
+
+    cout &lt;&lt; "Mes de mayor gasto: " &lt;&lt; meses[mayor] &lt;&lt; endl;
+
+    cout &lt;&lt; "Consumo: " &lt;&lt; consumo[mayor] &lt;&lt; " kWh\n";
+
+    cout &lt;&lt; "Costo: $" &lt;&lt; costo[mayor] &lt;&lt; " MXN\n";
 }
 
 int main() {
-    const int MAX_MESES = 12;
-    const string nombresMeses[MAX_MESES] = {
-        "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-        "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+
+    // Arreglo con los nombres de los 12 meses
+    const int MAX = 12;
+
+    string meses[MAX] = {
+        "Enero", "Febrero", "Marzo", "Abril",
+        "Mayo", "Junio", "Julio", "Agosto",
+        "Septiembre", "Octubre", "Noviembre", "Diciembre"
     };
 
-    double consumos[MAX_MESES] = {};
-    double costos[MAX_MESES] = {};
+    // Arreglos para almacenar los consumos y costos
+    double consumo[MAX] = {};
+    double costo[MAX] = {};
 
-    cout &lt;&lt; "SIMULADOR EDUCATIVO DE CONSUMO ELECTRICO\n";
-    cout &lt;&lt; "Aviso: precios e impuesto son supuestos didacticos, no tarifas oficiales.\n\n";
+    int total = 0;
 
-    int nMeses = leerEnteroEnRango("Meses a registrar (1 a 12): ", 1, 12);
+    cout &lt;&lt; "SIMULADOR DE CONSUMO ELECTRICO\n";
+    cout &lt;&lt; "Precios e IVA utilizados como ejemplo educativo.\n\n";
 
-    for (int i = 0; i &lt; nMeses; i++) {
-        consumos[i] = leerConsumo(nombresMeses[i]);
-        costos[i] = calcularCostoMensual(consumos[i]);
+    // Solicita y valida la cantidad de meses
+    do {
+        cout &lt;&lt; "Cuantos meses deseas registrar (1-12): ";
+        cin &gt;&gt; total;
+
+        if (total &lt; 1 || total &gt; 12) {
+            cout &lt;&lt; "Ingresa un numero entre 1 y 12.\n";
+        }
+
+    } while (total &lt; 1 || total &gt; 12);
+
+    // Registra el consumo y calcula el costo de cada mes
+    for (int i = 0; i &lt; total; i++) {
+
+        do {
+            cout &lt;&lt; "Consumo de " &lt;&lt; meses[i] &lt;&lt; " (kWh): ";
+            cin &gt;&gt; consumo[i];
+
+            if (consumo[i] &lt; 0) {
+                cout &lt;&lt; "El consumo no puede ser negativo.\n";
+            }
+
+        } while (consumo[i] &lt; 0);
+
+        costo[i] = calcularCosto(consumo[i]);
     }
 
-    int opcion;
+    // Menu para consultar los resultados
+    int opcion = 0;
+
     do {
-        cout &lt;&lt; "\n--- MENU ---\n";
+        cout &lt;&lt; "\n========== MENU ==========\n";
         cout &lt;&lt; "1. Ver historial\n";
         cout &lt;&lt; "2. Ver estadisticas\n";
         cout &lt;&lt; "3. Salir\n";
-        opcion = leerEnteroEnRango("Elige una opcion (1 a 3): ", 1, 3);
+        cout &lt;&lt; "Selecciona una opcion: ";
+        cin &gt;&gt; opcion;
 
         switch (opcion) {
+
             case 1:
-                mostrarHistorial(nombresMeses, consumos, costos, nMeses);
+                mostrarHistorial(meses, consumo, costo, total);
                 break;
+
             case 2:
-                analizarEstadisticas(nombresMeses, consumos, costos, nMeses);
+                mostrarEstadisticas(meses, consumo, costo, total);
                 break;
+
             case 3:
                 cout &lt;&lt; "Fin del simulador.\n";
                 break;
+
+            default:
+                cout &lt;&lt; "Opcion incorrecta. Intenta de nuevo.\n";
         }
+
     } while (opcion != 3);
 
     return 0;
 }</div>
+                        </div></div>
                         </div>
 
                         <!-- PROGRAMA 2: INSPECCIÓN DE PISO - AUDITORÍA ENERGÉTICA INDUSTRIAL -->
