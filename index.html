@@ -1381,158 +1381,145 @@ int main() {
                             <p class="note-box"><b>Prueba de referencia:</b> un compresor de 5.5 kW usado 8 h/día durante 22 días consume 968 kWh/mes; una carga de iluminación de 2 kW usada 10 h/día durante 30 días consume 600 kWh/mes. Total estimado: 1,568 kWh/mes.</p>
                             <button class="check-btn" onclick="copyCodeBlock(this, 'code-energia')">Copiar Código C++</button>
                             <div id="code-energia" class="code-box">#include &lt;iostream&gt;
-#include &lt;iomanip&gt;
-#include &lt;string&gt;
-#include &lt;vector&gt;
-#include &lt;limits&gt;
-#include &lt;cmath&gt;
-
-using namespace std;
+#include <iostream>
+#include <vector>
+#include <string>
+#include <iomanip>
+#include <limits>
 
 struct Componente {
-    string nombre;
-    string area;
-    double potencia_kW;
-    double horas_diarias;
-    int dias_mes;
-    double consumo_mensual;
+    std::string nombre;
+    std::string area;
+    double potencia_kW;      // Potencia nominal en kW (kWh por cada hora de uso)
+    double horas_diarias;    // Horas de operación al día
+    int dias_mes;            // Días que opera al mes
+    double consumo_mensual;  // Total en kWh al mes
 };
 
 void limpiarBuffer() {
-    cin.clear();
-    cin.ignore(numeric_limits&lt;streamsize&gt;::max(), '\n');
-}
-
-int leerEntero(const string&amp; mensaje, int minimo, int maximo) {
-    int valor;
-    while (true) {
-        cout &lt;&lt; mensaje;
-        if (cin &gt;&gt; valor &amp;&amp; valor &gt;= minimo &amp;&amp; valor &lt;= maximo) return valor;
-        cout &lt;&lt; "Dato invalido. Intenta nuevamente.\n";
-        limpiarBuffer();
-    }
-}
-
-double leerDecimal(const string&amp; mensaje, double minimo, double maximo) {
-    double valor;
-    while (true) {
-        cout &lt;&lt; mensaje;
-        if (cin &gt;&gt; valor &amp;&amp; isfinite(valor) &amp;&amp; valor &gt;= minimo &amp;&amp; valor &lt;= maximo) {
-            return valor;
-        }
-        cout &lt;&lt; "Dato invalido. Revisa el rango permitido.\n";
-        limpiarBuffer();
-    }
-}
-
-string leerTexto(const string&amp; mensaje) {
-    string texto;
-    do {
-        cout &lt;&lt; mensaje;
-        getline(cin, texto);
-        if (texto.find_first_not_of(" \t") == string::npos) {
-            cout &lt;&lt; "El campo no puede quedar vacio.\n";
-            texto.clear();
-        }
-    } while (texto.empty());
-    return texto;
-}
-
-double calcularConsumo(double potencia_kW, double horasDiarias, int diasMes) {
-    return potencia_kW * horasDiarias * diasMes;
-}
-
-double calcularConsumoTotal(const vector&lt;Componente&gt;&amp; inventario) {
-    double total = 0.0;
-    for (const Componente&amp; equipo : inventario) {
-        total += equipo.consumo_mensual;
-    }
-    return total;
-}
-
-void registrarComponentes(vector&lt;Componente&gt;&amp; inventario) {
-    const int cantidad = leerEntero("Cantidad de equipos (1 a 100): ", 1, 100);
-
-    for (int i = 0; i &lt; cantidad; ++i) {
-        Componente equipo{};
-        cout &lt;&lt; "\n--- Equipo " &lt;&lt; (i + 1) &lt;&lt; " ---\n";
-
-        limpiarBuffer();
-        equipo.nombre = leerTexto("Nombre del equipo: ");
-        equipo.area = leerTexto("Area o linea: ");
-        equipo.potencia_kW = leerDecimal("Potencia promedio estimada (kW): ", 0.0, 1000000.0);
-        equipo.horas_diarias = leerDecimal("Horas de uso al dia (0 a 24): ", 0.0, 24.0);
-        equipo.dias_mes = leerEntero("Dias de operacion (1 a 31): ", 1, 31);
-
-        equipo.consumo_mensual = calcularConsumo(
-            equipo.potencia_kW, equipo.horas_diarias, equipo.dias_mes
-        );
-        inventario.push_back(equipo);
-    }
-}
-
-void mostrarReporte(const vector&lt;Componente&gt;&amp; inventario) {
-    const double total = calcularConsumoTotal(inventario);
-    if (inventario.empty()) {
-        cout &lt;&lt; "No hay equipos registrados.\n";
-        return;
-    }
-
-    size_t indiceMayor = 0;
-    size_t indiceMenor = 0;
-
-    for (size_t i = 1; i &lt; inventario.size(); ++i) {
-        if (inventario[i].consumo_mensual &gt; inventario[indiceMayor].consumo_mensual) {
-            indiceMayor = i;
-        }
-        if (inventario[i].consumo_mensual &lt; inventario[indiceMenor].consumo_mensual) {
-            indiceMenor = i;
-        }
-    }
-
-    cout &lt;&lt; fixed &lt;&lt; setprecision(2);
-    cout &lt;&lt; "\nREPORTE ESTIMADO DE CONSUMO ENERGETICO\n";
-    cout &lt;&lt; left &lt;&lt; setw(24) &lt;&lt; "EQUIPO"
-         &lt;&lt; setw(18) &lt;&lt; "AREA"
-         &lt;&lt; right &lt;&lt; setw(12) &lt;&lt; "POT. kW"
-         &lt;&lt; setw(16) &lt;&lt; "HORAS/MES"
-         &lt;&lt; setw(18) &lt;&lt; "CONSUMO kWh"
-         &lt;&lt; setw(12) &lt;&lt; "% TOTAL\n";
-    cout &lt;&lt; string(100, '-') &lt;&lt; '\n';
-
-    for (const Componente&amp; equipo : inventario) {
-        const double horasMes = equipo.horas_diarias * equipo.dias_mes;
-        const double porcentaje = (total &gt; 0.0)
-            ? equipo.consumo_mensual / total * 100.0 : 0.0;
-
-        cout &lt;&lt; left &lt;&lt; setw(24) &lt;&lt; equipo.nombre.substr(0, 22)
-             &lt;&lt; setw(18) &lt;&lt; equipo.area.substr(0, 16)
-             &lt;&lt; right &lt;&lt; setw(12) &lt;&lt; equipo.potencia_kW
-             &lt;&lt; setw(16) &lt;&lt; horasMes
-             &lt;&lt; setw(18) &lt;&lt; equipo.consumo_mensual
-             &lt;&lt; setw(11) &lt;&lt; porcentaje &lt;&lt; "%\n";
-    }
-
-    cout &lt;&lt; "\nConsumo total estimado: " &lt;&lt; total &lt;&lt; " kWh/mes\n";
-    cout &lt;&lt; "Mayor consumo: " &lt;&lt; inventario[indiceMayor].nombre
-         &lt;&lt; " (" &lt;&lt; inventario[indiceMayor].consumo_mensual &lt;&lt; " kWh/mes)\n";
-    cout &lt;&lt; "Menor consumo: " &lt;&lt; inventario[indiceMenor].nombre
-         &lt;&lt; " (" &lt;&lt; inventario[indiceMenor].consumo_mensual &lt;&lt; " kWh/mes)\n";
-    cout &lt;&lt; "\nNota: menor consumo no significa necesariamente mayor eficiencia.\n";
-    cout &lt;&lt; "La eficiencia requiere comparar energia util entregada contra energia consumida.\n";
+    std::cin.clear();
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 }
 
 int main() {
-    vector&lt;Componente&gt; inventario;
+    std::vector<Componente> inventario;
+    int cantidad_componentes = 0;
 
-    cout &lt;&lt; "SISTEMA DE INSPECCION DE PISO - ESTIMACION ENERGETICA\n";
-    cout &lt;&lt; "La estimacion usa potencia promedio x horas/dia x dias/mes.\n";
-    cout &lt;&lt; "No sustituye mediciones reales ni una auditoria certificada.\n";
+    std::cout << "=========================================================\n";
+    std::cout << "   SISTEMA DE INSPECCION DE PISO - AUDITORIA ENERGETICA  \n";
+    std::cout << "=========================================================\n\n";
 
-    registrarComponentes(inventario);
-    mostrarReporte(inventario);
+    std::cout << "Ingrese la cantidad de componentes/maquinas a auditar en piso: ";
+    while (!(std::cin >> cantidad_componentes) || cantidad_componentes <= 0) {
+        std::cout << "Entrada invalida. Ingrese un numero entero mayor a 0: ";
+        limpiarBuffer();
+    }
+    limpiarBuffer();
+
+    // 1. Captura de datos en piso
+    for (int i = 0; i < cantidad_componentes; ++i) {
+        Componente comp;
+        std::cout << "\n--- Registro del Componente #" << (i + 1) << " ---\n";
+        
+        std::cout << "Nombre del equipo (ej. Compresor, Torno CNC, Iluminacion): ";
+        std::getline(std::cin, comp.nombre);
+
+        std::cout << "Area o linea de produccion: ";
+        std::getline(std::cin, comp.area);
+
+        std::cout << "Potencia del equipo en kW (consumo por hora): ";
+        while (!(std::cin >> comp.potencia_kW) || comp.potencia_kW < 0) {
+            std::cout << "Valor invalido. Ingrese una potencia en kW (>= 0): ";
+            limpiarBuffer();
+        }
+
+        std::cout << "Horas de uso promedio al dia: ";
+        while (!(std::cin >> comp.horas_diarias) || comp.horas_diarias < 0 || comp.horas_diarias > 24) {
+            std::cout << "Valor invalido. Ingrese horas entre 0 y 24: ";
+            limpiarBuffer();
+        }
+
+        std::cout << "Dias de operacion al mes (1 - 31): ";
+        while (!(std::cin >> comp.dias_mes) || comp.dias_mes < 1 || comp.dias_mes > 31) {
+            std::cout << "Valor invalido. Ingrese dias entre 1 y 31: ";
+            limpiarBuffer();
+        }
+        limpiarBuffer();
+
+        // Cálculo de consumo mensual: Potencia (kW) * Horas/día * Días/mes
+        comp.consumo_mensual = comp.potencia_kW * comp.horas_diarias * comp.dias_mes;
+        inventario.push_back(comp);
+    }
+
+    // 2. Procesamiento y análisis energético
+    double consumo_total_planta = 0.0;
+    int idx_mayor_consumo = 0;
+    int idx_menor_consumo = 0;
+    int idx_mas_eficiente = 0; // Menor potencia demandada por hora (kW)
+
+    for (size_t i = 0; i < inventario.size(); ++i) {
+        consumo_total_planta += inventario[i].consumo_mensual;
+
+        if (inventario[i].consumo_mensual > inventario[idx_mayor_consumo].consumo_mensual) {
+            idx_mayor_consumo = i;
+        }
+        if (inventario[i].consumo_mensual < inventario[idx_menor_consumo].consumo_mensual) {
+            idx_menor_consumo = i;
+        }
+        if (inventario[i].potencia_kW < inventario[idx_mas_eficiente].potencia_kW) {
+            idx_mas_eficiente = i;
+        }
+    }
+
+    // 3. Reporte de resultados
+    std::cout << "\n\n================================================================================\n";
+    std::cout << "                     REPORTE DE AUDITORIA ENERGETICA DE PISO                    \n";
+    std::cout << "================================================================================\n";
+    std::cout << std::left << std::setw(22) << "COMPONENTE"
+              << std::setw(15) << "AREA"
+              << std::setw(12) << "POT. (kW)"
+              << std::setw(12) << "HRS/MES"
+              << std::setw(15) << "TOTAL (kWh)"
+              << "% IMPACTO\n";
+    std::cout << "--------------------------------------------------------------------------------\n";
+
+    std::cout << std::fixed << std::setprecision(2);
+    for (const auto& comp : inventario) {
+        double horas_mes = comp.horas_diarias * comp.dias_mes;
+        double porcentaje = (consumo_total_planta > 0) ? (comp.consumo_mensual / consumo_total_planta) * 100.0 : 0.0;
+
+        std::cout << std::left << std::setw(22) << comp.nombre.substr(0, 20)
+                  << std::setw(15) << comp.area.substr(0, 13)
+                  << std::setw(12) << comp.potencia_kW
+                  << std::setw(12) << horas_mes
+                  << std::setw(15) << comp.consumo_mensual
+                  << porcentaje << "%\n";
+    }
+
+    std::cout << "================================================================================\n";
+    std::cout << "RESUMEN EJECUTIVO DE LA PLANTA:\n";
+    std::cout << "--------------------------------------------------------------------------------\n";
+    std::cout << "* Total de componentes auditados : " << inventario.size() << " equipos\n";
+    std::cout << "* Consumo total mensual de planta: " << consumo_total_planta << " kWh\n\n";
+
+    std::cout << "[!] MAYOR CONSUMO MENSUAL (Foco rojo de gasto):\n";
+    std::cout << "    -> " << inventario[idx_mayor_consumo].nombre 
+              << " (" << inventario[idx_mayor_consumo].area << ") con " 
+              << inventario[idx_mayor_consumo].consumo_mensual << " kWh/mes\n\n";
+
+    std::cout << "[-] MENOR CONSUMO MENSUAL:\n";
+    std::cout << "    -> " << inventario[idx_menor_consumo].nombre 
+              << " (" << inventario[idx_menor_consumo].area << ") con " 
+              << inventario[idx_menor_consumo].consumo_mensual << " kWh/mes\n\n";
+
+    std::cout << "[+] COMPONENTE MAS EFICIENTE (Menor demanda por hora):\n";
+    std::cout << "    -> " << inventario[idx_mas_eficiente].nombre 
+              << " (" << inventario[idx_mas_eficiente].area << ") con " 
+              << inventario[idx_mas_eficiente].potencia_kW << " kW (kWh por hora)\n";
+    std::cout << "================================================================================\n";
 
     return 0;
+}
 }</div>
 
                             <h3>Ejemplo de prueba reproducible</h3>
