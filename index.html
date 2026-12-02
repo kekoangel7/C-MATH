@@ -1213,15 +1213,15 @@ void detener() {
 
                  <div id="code-cfe" class="code-box">#include &lt;iostream&gt;
 
-<div class="sticker-card">
-    <h2>Programa 1: Simulador de Consumo Eléctrico — Tarifas Escalonadas</h2>
-    <p><b>Planteamiento del problema:</b> Los usuarios domésticos y comerciales necesitan estimar el impacto económico de su consumo eléctrico antes de recibir su facturación. Este programa calcula el costo mensual aplicando un esquema de tarifas escalonadas por bloques de kWh más el 8% de IVA, almacenando el historial anual para generar estadísticas de gasto. Las tarifas utilizadas son estrictamente didácticas.</p>
+<div class="sticker-card" style="white-space: normal; word-wrap: break-word; overflow-wrap: break-word; box-sizing: border-box; max-width: 100%;">
+    <h2 style="white-space: normal;">Programa 1: Simulador de Consumo Eléctrico</h2>
+    <p><b>Planteamiento:</b> Estima el costo mensual de electricidad aplicando tarifas escalonadas por bloques de kWh más 8% de IVA y guarda el historial anual para generar estadísticas. Tarifas de uso didáctico.</p>
     <ul>
-        <li><b>Entradas:</b> Cantidad de meses a registrar (1 a 12) y el consumo mensual en kWh por cada mes (valores mayores o iguales a cero).</li>
-        <li><b>Procesos:</b> Uso de constantes para tarifas (<code>BASICA</code>, <code>MEDIA</code>, <code>ALTA</code>, <code>EXCEDENTE</code>) e <code>IVA</code>, arreglos estáticos paralelos (<code>meses</code>, <code>consumo</code>, <code>costo</code>), funciones modulares (<code>calcularCosto</code>, <code>mostrarHistorial</code>, <code>mostrarEstadisticas</code>), estructuras condicionales <code>if-else</code> anidadas, validación con <code>do-while</code> y menú interactivo con <code>switch</code>.</li>
-        <li><b>Salidas:</b> Tabla de historial mensual con consumo en kWh, costo total en MXN y estatus de consumo (Normal o Excedente), además de promedios mensuales y detección del mes con mayor gasto.</li>
+        <li><b>Entradas:</b> Cantidad de meses (1 a 12) y consumo mensual en kWh (&ge; 0).</li>
+        <li><b>Procesos:</b> Constantes (<code>BASICA</code>, <code>MEDIA</code>, <code>ALTA</code>, <code>EXCEDENTE</code>, <code>IVA</code>), arreglos paralelos, funciones modulares (<code>calcularCosto</code>, <code>mostrarHistorial</code>, <code>mostrarEstadisticas</code>), <code>if-else</code>, <code>do-while</code> y <code>switch</code>.</li>
+        <li><b>Salidas:</b> Tabla de historial (consumo, costo en MXN y estatus), promedios mensuales y mes con mayor gasto.</li>
     </ul>
-    <p class="note-box"><b>Prueba de referencia:</b> un consumo de 250 kWh se cobra íntegro a tarifa básica ($0.80) más 8% de IVA, resultando en $216.00 MXN; un consumo de 1,500 kWh combina 300 kWh básicos, 900 kWh intermedios y 300 kWh altos más IVA, dando un total de $2,008.80 MXN.</p>
+    <p class="note-box" style="white-space: normal;"><b>Prueba de referencia:</b> 250 kWh a tarifa básica ($0.80) + 8% IVA = <b>$216.00 MXN</b>. Un consumo de 1,500 kWh (300 básicos, 900 intermedios y 300 altos) + IVA = <b>$2,008.80 MXN</b>.</p>
     <button class="check-btn" onclick="copyCodeBlock(this, 'code-simulador')">Copiar Código C++</button>
     <div id="code-simulador" class="code-box">#include &lt;iostream&gt;
 
